@@ -1,0 +1,37 @@
+# =============================================================================
+# tag_list.yaml: the printed AprilTags (36h11) for qdrone2_tag_mapping
+#
+# Pass it as tag_map_file. It tells the mapping node which tags exist and how big
+# they are; the poses are what the mapping solves for, so they can be left out.
+#
+#   size      edge of the black square (m), measured on the print. The scale of the
+#             whole map comes from these sizes, so measure them.
+#   fixed     optional: true = anchor with a known pose (position / rpy_deg below).
+#             The anchor tags define the world frame. Without any fixed tag, give
+#             anchor.id instead (the world frame is then that tag's frame).
+#   position, rpy_deg   world pose of a fixed tag (m, deg; R = Rz(yaw) Ry(pitch) Rx(roll))
+#
+# Tags that are not listed use default_tag_size (0 = they are ignored).
+# Tag frame: origin at the tag centre, x right and y up when looking at the tag,
+# z out of the tag. A floor tag with rpy_deg [0, 0, 0] faces up with its top edge
+# towards +y; an upright wall tag facing +x, -y, -x, +y has rpy_deg [90, 0, 90],
+# [90, 0, 0], [90, 0, -90], [90, 0, 180].
+#
+# The example below is a placeholder: replace it with your own tags.
+# =============================================================================
+tag_family: tag36h11
+default_tag_size: 0.16
+
+tags:
+  # anchor: large floor tag near the middle of the room, at the studio origin
+  - {id: 0, size: 0.24, fixed: true, position: [0.0, 0.0, 0.0], rpy_deg: [0.0, 0.0, 0.0]}
+  # floor tags
+  - {id: 1, size: 0.16}
+  - {id: 2, size: 0.16}
+  - {id: 3, size: 0.16}
+  - {id: 4, size: 0.16}
+  # wall tags (larger: they are seen from further away)
+  - {id: 20, size: 0.25}
+  - {id: 21, size: 0.25}
+  - {id: 22, size: 0.25}
+  - {id: 23, size: 0.25}

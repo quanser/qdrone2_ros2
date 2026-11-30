@@ -1,0 +1,25 @@
+# left camera intrinsics, from the checkerboard images in Images/Left/ (15 views,
+# 9x7 inner corners, 17 mm squares), calibrated with OpenCV: fisheye (equidistant) model, k1 k2 k3 k4.
+# Reprojection RMS 0.129 px; leave-one-out check 0.131 px mean, 0.23 px worst view.
+# Calibrated at 820x410. When the camera runs at another size with the same field of view
+# (e.g. 820x616 for the side cameras), the nodes scale fx/cx and fy/cy automatically.
+camera_name: left
+image_width: 820
+image_height: 410
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [396.319951, 0.0, 410.415047, 0.0, 263.553810, 211.732242, 0.0, 0.0, 1.0]
+distortion_model: equidistant
+distortion_coefficients:
+  rows: 1
+  cols: 4
+  data: [-0.05350999, 0.04818834, -0.07204462, 0.04001649]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [396.319951, 0, 410.415047, 0, 0, 263.553810, 211.732242, 0, 0, 0, 1, 0]

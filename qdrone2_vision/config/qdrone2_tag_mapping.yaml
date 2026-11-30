@@ -1,0 +1,44 @@
+# qdrone2_tag_mapping parameters. The launch file reads this file; cameras_file,
+# tag_map_file, default_tag_size, anchor.id, map_output, detections_file and
+# detections_input come from the launch arguments.
+# Every parameter and its meaning: docs/QDrone2_Tag_Mapping.md
+qdrone2_tag_mapping:
+  ros__parameters:
+    # world frame
+    # anchor.position: [0.0, 0.0, 0.0]   # world pose of anchor.id (default: its pose in
+    # anchor.rpy_deg: [0.0, 0.0, 0.0]    # tag_map_file, else the origin)
+    frame: anchor                     # anchor | map (best fit to the poses in tag_map_file)
+
+    # which detections count
+    min_tag_px: 15.0                  # ignore tags smaller than this (edge, px)
+    single_tag_min_px: 40.0           # a view of a single tag needs it this big
+    min_tag_observations: 3           # keyframes needed to map a tag
+
+    # keyframes
+    keyframe_px: 30.0                 # new keyframe when the tags moved this much (px) ...
+    min_interval: 0.25                # ... and at least this long after the last one (s)
+    max_motion_px: 8.0                # skip blurred frames
+    max_keyframes_per_camera: 1500
+
+    # camera rig: simultaneous images of different cameras share one body pose
+    rig.enable: true
+    rig.window: 0.04                  # s
+    rig.max_motion_px: 3.0            # only group frames while the drone is still
+
+    # bundle adjustment
+    pixel_sigma: 1.0
+    huber_px: 1.5
+    outlier_px: 4.0
+    max_iterations: 50
+
+    # debug image (rqt_image_view /qdrone2_tag_mapping/debug_image/compressed)
+    viz.enable: true
+    viz.rate: 2.0
+    viz.tile_width: 480
+    viz.columns: 3
+    viz.jpeg_quality: 80
+
+    # CPU: camera threads at a lower priority, optionally on these cores only
+    cpu.nice: 10
+    # cpu.cores: [0, 1, 2, 3, 4]      # e.g. keep the flight stack's core free (empty = any)
+    # cameras: [downward, realsense]  # use only these cameras (empty = all enabled in cameras.yaml)

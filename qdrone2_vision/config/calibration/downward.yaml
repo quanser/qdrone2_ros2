@@ -1,0 +1,28 @@
+# downward camera intrinsics, from the checkerboard images in config/calibration/Images/ (10 views,
+# 9x7 inner corners, 17 mm squares), calibrated with OpenCV: pinhole model, radial k1 k2 (k3 and tangential fixed at 0).
+# Reprojection RMS 0.365 px; leave-one-out check 0.364 px mean, 0.50 px worst view.
+# 1-sigma: fx 2.3, fy 4.2, cx 0.8, cy 1.6 px.
+# Calibrated at 640x480. In this sensor mode the pixels are not square (fy = 2 fx): the image
+# spans the full sensor width (2x binned) but only the middle rows (not binned), so the field of
+# view is about 70 x 30 deg. The 640x400, 1280x720 and 1280x800 modes have a different crop and
+# binning: recalibrate before using one of them (automatic scaling does not apply).
+camera_name: downward
+image_width: 640
+image_height: 480
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [453.142689, 0.0, 319.921949, 0.0, 904.861931, 215.932136, 0.0, 0.0, 1.0]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.06236267, -0.14872933, 0.00000000, 0.00000000, 0.00000000]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [453.142689, 0, 319.921949, 0, 0, 904.861931, 215.932136, 0, 0, 0, 1, 0]

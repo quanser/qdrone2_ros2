@@ -1,0 +1,124 @@
+# =============================================================================
+# cameras.yaml: cameras used by qdrone2_tag_mapping
+#
+# Frames
+#   body    drone centroid, x forward, y left, z up (same as qdrone2_flight_stack)
+#   camera  OpenCV optical frame: x right, y down (in the image), z along the optical axis
+#   T_body_camera  pose of the camera in the body frame: position (m) and
+#                  rpy_deg [roll, pitch, yaw] (Z-Y-X, degrees), or quaternion [w, x, y, z]
+#
+# The T_body_camera values below are NOMINAL (orientation from the mounting
+# direction; positions of the downward, left, right and back cameras from the CAD
+# drawings; the downward camera height is estimated). Replace them with measured
+# values when you have them: the mapping rig uses them to tie cameras together.
+# The calibration files below are NOMINAL too: replace them with your own
+# intrinsics (ROS camera_info YAML, see docs/QDrone2_Tag_Mapping.md).
+#
+# Relative paths are relative to this file; "~/" is the home folder.
+# Recommended: copy this folder to ~/qdrone2_calibration/ and edit it there, the
+# launch file uses ~/qdrone2_calibration/cameras.yaml when it exists, so you do not
+# have to rebuild after a calibration.
+#
+# Per camera:
+#   type          csi (Quanser Video Capture) | realsense (Quanser Video3D)
+#   device        csi: 0 downward, 1 left, 2 back, 3 right, 4 Pi connector; realsense: 0
+#   stream        realsense only: color | infrared (stream_index 1 left IR, 2 right IR)
+#   width/height  capture size; the intrinsics are scaled when the calibration size differs
+#                 (same aspect ratio only)
+#   rate          capture rate requested from the driver (Hz)
+#   process_rate  max frames per second given to the tag detector (0 = all). Lower it
+#                 when ~/status shows the CPU cannot keep up.
+#   latency       exposure + readout + driver buffering (s), subtracted from the read time
+#   lens          pinhole | fisheye (lens model of the intrinsics)
+#   pixel_sigma   corner noise scale for the covariance (rolling shutter / blur: > 1)
+#   enabled       false = ignored by every node (a camera that never sees tags only costs CPU)
+#   exposure      auto, or manual 0..1 of the camera's range (absent = driver default, except
+#                 the downward camera, CSI device 0, which then uses 0.15). After a CSI camera
+#                 opens with a manual exposure, the exposure is re-sent with a tiny random offset
+#                 on every frame for 0.5 s, so the driver takes it (the downward camera starts at
+#                 maximum exposure otherwise).
+#   gain          auto, or manual 0..1 (absent = driver default)
+#                 Both also at run time: ros2 param set /qdrone2_tag_mapping camera.downward.exposure 0.1
+#   rate / process_rate: every CSI camera costs CPU in nvargus-daemon in proportion to its
+#                 rate; only process_rate frames per second are read and detected
+# =============================================================================
+
+# AprilTag detector defaults (can be overridden per camera with a `detector:` block)
+detector:
+  quad_decimate: 2.0        # 1.0 = full resolution (slower, finds smaller tags)
+  quad_sigma: 0.0
+  threads: 1                # one detector thread per camera already
+  refine_edges: true
+  decode_sharpening: 0.25
+  max_hamming: 1            # bit errors accepted (0 or 1 for 36h11; 2 costs a lot of memory)
+  min_decision_margin: 25.0 # reject weak decodes
+
+cameras:
+  - name: downward
+    type: csi
+    device: 0
+    width: 640
+    height: 480              # must match calibration/downward.yaml (calibrated at 640x480)
+    rate: 60.0
+    process_rate: 30.0
+    latency: 0.008
+    lens: pinhole
+    calibration: calibration/downward.yaml
+    pixel_sigma: 1.0
+    exposure: 0.15           # its driver starts at maximum exposure: 15 % of the range
+    detector: {quad_decimate: 1.0}
+    T_body_camera: {position: [0.129484, 0.0, -0.05], rpy_deg: [180.0, 0.0, -90.0]}   # looking down, image top = forward; x, y from CAD, z estimated
+
+  - name: left
+    type: csi
+    device: 1
+    width: 820
+    height: 616
+    rate: 30.0
+    process_rate: 15.0
+    latency: 0.015
+    lens: fisheye
+    calibration: calibration/left.yaml
+    pixel_sigma: 1.5
+    T_body_camera: {position: [0.001, 0.1938, 0.007], rpy_deg: [-90.0, 0.0, 0.0]}   # looking left (+y), image top = up; position from CAD
+
+  - name: back
+    type: csi
+    device: 2
+    width: 820
+    height: 616
+    rate: 30.0
+    process_rate: 15.0
+    latency: 0.015
+    lens: fisheye
+    calibration: calibration/back.yaml
+    pixel_sigma: 1.5
+    T_body_camera: {position: [-0.189147, 0.0, 0.007], rpy_deg: [-90.0, 0.0, 90.0]}   # looking back (-x); position from CAD
+
+  - name: right
+    type: csi
+    device: 3
+    width: 820
+    height: 616
+    rate: 30.0
+    process_rate: 15.0
+    latency: 0.015
+    lens: fisheye
+    calibration: calibration/right.yaml
+    pixel_sigma: 1.5
+    T_body_camera: {position: [0.001, -0.1938, 0.007], rpy_deg: [-90.0, 0.0, 180.0]}   # looking right (-y); position from CAD
+
+  - name: realsense
+    type: realsense
+    device: 0
+    stream: color            # infrared + stream_index 1 gives a global-shutter grayscale image
+    stream_index: 0
+    width: 640
+    height: 480
+    rate: 30.0
+    process_rate: 20.0
+    latency: 0.030
+    lens: pinhole
+    calibration: calibration/realsense.yaml
+    pixel_sigma: 1.2
+    T_body_camera: {position: [0.21369, 0.03337,-0.01275], rpy_deg: [-90.0, 0.0, -90.0]}    # looking forward (+x)

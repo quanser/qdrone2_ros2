@@ -1,0 +1,27 @@
+# qdrone2_hardware_node parameters (node name qdrone2_hardware).
+# Write every real number with a decimal point (ROS 2 parameter types are strict on Eloquent).
+# The launch file overrides uri, topics.pose and topics.is_tracking from its arguments.
+qdrone2_hardware:
+  ros__parameters:
+    uri: "tcpip://localhost:18001"   # node listens here; the model gets -URI_Host <uri>
+    rate_hz: 200.0                   # packets per second to the model (model step is 1 ms)
+
+    watchdog:
+      joystick_timeout: 0.5          # s without /mission/joystick/signals -> joystick issue, arm/takeoff 0
+      pose_timeout: 0.2              # s without pose_6dof or is_tracking -> isTracking 0
+
+    default_hover:
+      enabled: true                  # until a desired pose is published: hover above the arming point
+      height: 1.0                    # m; must be inside the z range of safety.desired_pose_min/max
+
+    safety:
+      require_desired_pose_to_arm: true    # the model flies to the desired pose from TAKEOFF_HEIGHT on;
+                                           # the default hover setpoint counts as a desired pose
+      desired_pose_min: [-2.0, -2.0, 0.0]  # m, x y z; outside -> message rejected, last valid kept
+      desired_pose_max: [2.0, 2.0, 2.5]
+
+    topics:
+      joystick: "/mission/joystick/signals"            # [arm, takeoff, estop, issue, issue, forward, turn]
+      pose: "/mission/mocap/RigidBody/pose_6dof"       # [x, y, z, roll, pitch, yaw]
+      is_tracking: "/mission/mocap/RigidBody/is_tracking"
+      desired_pose: "/mission/desired_pose"            # [x, y, z, yaw]

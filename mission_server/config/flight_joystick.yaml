@@ -1,0 +1,29 @@
+# Joystick mapping for qdrone2_flight (flight_joystick_node.py). Stick layout of the lab Taranis
+# (Mode 2):
+#   left stick  = throttle (up / down, not spring loaded: middle = hold height) and yaw (left / right)
+#   right stick = pitch (up = forward, down = back) and roll (left / right)
+# The node maps channels by function, so the layout itself is set on the transmitter. Verify with: ros2 run qdrone2_mission_server flight_joystick_node.py --ros-args -p check:=true
+# and move one stick at a time: the log names the axis that moved. Put it below, and set invert.*
+# so that right / forward / up / turn-right give positive values (watch /mission/joystick/flight).
+flight_joystick:
+  ros__parameters:
+    rate_hz: 100.0
+    axes:
+      roll: "y"              # right stick left / right
+      pitch: "z"             # right stick up / down
+      throttle: "x"          # left stick up / down (not spring loaded)
+      yaw: "rx"              # left stick left / right
+      takeoff: "rz"          # takeoff / land switch (up = take off)
+      flight_mode: "ry"      # 3-position switch: ALTITUDE / POSITION / AUTO ("" = none)
+      speed_mode: "slider0"  # 2-position switch: slow / fast ("" = none)
+    invert:
+      roll: false
+      pitch: false
+      throttle: false
+      yaw: false
+      flight_mode: false
+      speed_mode: false
+    throttle_center: 0.0     # value of the throttle axis with the stick in the middle
+    takeoff_threshold: -0.5
+    button_estop: 1          # held 0.2 s
+    button_arm: 2

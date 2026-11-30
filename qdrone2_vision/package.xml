@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>qdrone2_vision</name>
+  <version>0.1.0</version>
+  <description>
+    AprilTag mapping example for the Quanser QDrone 2: builds a map of the AprilTags (36h11) in a
+    room from the drone's own cameras (CSI and RealSense, read through the Quanser Media API) by
+    bundle adjustment, without motion capture. Intended as a starting point for researchers who
+    want to survey the tags before developing their own localization. Also includes a tag
+    printer and a tool that moves the map into the studio frame. Independent of the flight stacks.
+    Requires the Quanser SDK (libquanser_media) and the AprilRobotics apriltag library (v3.1 to
+    v3.3 on Ubuntu 18.04), built from source.
+  </description>
+  <maintainer email="john.pineros@quanser.com">John Pineros</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>libopencv-dev</depend>
+  <depend>yaml-cpp</depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
